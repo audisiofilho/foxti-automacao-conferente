@@ -1,0 +1,7 @@
+dist
+package-lock.json
+LICENSE
+loja
+loja-*
+test-results
+playwright-report

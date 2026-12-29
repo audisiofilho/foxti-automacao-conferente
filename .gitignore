@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.DS_Store
+Thumbs.db
+
+# Pastas de loja criadas pelo programa: têm nota fiscal e preço, não vão para o repositório.
+/loja/
+/loja-*/
+
+# Playwright
+test-results/
+playwright-report/
