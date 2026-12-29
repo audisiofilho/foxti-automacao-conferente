@@ -64,6 +64,11 @@ export function divideQuantity(total: Quantity, parts: Quantity): Quantity {
   return multiplyDivide(total, QUANTITY_SCALE, parts) as Quantity;
 }
 
+/** 6,480 kg × R$ 33,50, arredondado para o centavo. */
+export function multiplyMoney(price: Money, quantity: Quantity): Money {
+  return multiplyDivide(price, quantity, QUANTITY_SCALE) as Money;
+}
+
 export function costPerUnit(total: Money, quantity: Quantity): UnitCost {
   return multiplyDivide(total, UNIT_COST_FACTOR, quantity) as UnitCost;
 }
