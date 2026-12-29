@@ -1,5 +1,11 @@
 // © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE.
-import { fixedFromFloat, multiplyDivide, parseFixed, type Fixed } from './fixed-point.ts';
+import {
+  divideRoundingHalfUp,
+  fixedFromFloat,
+  multiplyDivide,
+  parseFixed,
+  type Fixed,
+} from './fixed-point.ts';
 
 /** Dinheiro em centavos inteiros. */
 export type Money = Fixed<'centavo'>;
@@ -73,8 +79,11 @@ export function costPerUnit(total: Money, quantity: Quantity): UnitCost {
   return multiplyDivide(total, UNIT_COST_FACTOR, quantity) as UnitCost;
 }
 
-export function stockValue(quantity: Quantity, cost: UnitCost): Money {
-  return multiplyDivide(quantity, cost, UNIT_COST_FACTOR) as Money;
+/** Soma quantidade × custo de todos os produtos e só arredonda no fim. */
+export function stockValue(lines: Iterable<{ quantity: Quantity; cost: UnitCost }>): Money {
+  let total = 0n;
+  for (const { quantity, cost } of lines) total += BigInt(quantity) * BigInt(cost);
+  return Number(divideRoundingHalfUp(total, BigInt(UNIT_COST_FACTOR))) as Money;
 }
 
 /** De 8,00 para 9,00 é 12,5%. Sem valor anterior não há comparação. */

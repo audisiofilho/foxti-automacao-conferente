@@ -34,8 +34,10 @@ describe('dinheiro, quantidade e porcentagem', () => {
     expect(divideQuantity(units(24), units(2))).toBe(units(12));
   });
 
-  it('multiplica quantidade por custo para saber o valor em estoque', () => {
-    expect(stockValue(units(24), costInReais(2.075))).toBe(reais(49.8));
+  it('soma o valor do estoque e só arredonda no fim', () => {
+    const line = { quantity: units(1), cost: costInReais(0.004) };
+    expect(stockValue([line, line, line])).toBe(reais(0.01));
+    expect(stockValue([{ quantity: units(24), cost: costInReais(2.075) }])).toBe(reais(49.8));
   });
 
   it('mede o aumento em porcentagem, e não compara com zero', () => {
