@@ -50,7 +50,10 @@ export function summaryStyle(numberFormat: string): CellStyle {
   };
 }
 
-/** Título colorido: a loja pode mudar a coluna. Título claro: quem preenche é o Conferente. */
+/**
+ * Título colorido: a loja pode mudar a coluna. Título claro: quem preenche é o Conferente. O texto
+ * fica em cima porque o botão do filtro ocupa o canto de baixo.
+ */
 export function headerStyle(via: Via, isEditable: boolean): CellStyle {
   return {
     color: INK,
@@ -61,6 +64,7 @@ export function headerStyle(via: Via, isEditable: boolean): CellStyle {
     borderColor: INK,
     wraps: true,
     horizontal: 'center',
+    vertical: 'top',
   };
 }
 

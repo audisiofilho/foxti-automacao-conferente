@@ -34,7 +34,7 @@ const PACKAGE_RELATIONS = 'http://schemas.openxmlformats.org/package/2006/relati
 const OFFICE_RELATIONS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const SPREADSHEET = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 const TITLE_HEIGHT = 34;
-const HEADER_HEIGHT = 34;
+const HEADER_HEIGHT = 44;
 const SUMMARY_HEIGHT = 26;
 
 /** Cria a planilha de uma loja nova: todas as abas prontas, sem nenhum produto. */
