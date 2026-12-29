@@ -1,0 +1,33 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+.stop h3 {
+  font-size: 30px;
+  font-stretch: var(--narrowest);
+  font-weight: 800;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.stop dl {
+  margin-top: 12px;
+  border-top: var(--rule);
+}
+
+.stop dl > div {
+  padding: 9px 0 11px;
+  border-bottom: var(--rule);
+}
+
+.stop dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.stop dd {
+  max-width: 36em;
+  line-height: 1.35;
+}
+
+.stop dd + dd {
+  margin-top: 6px;
+}

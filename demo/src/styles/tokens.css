@@ -1,0 +1,36 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  /* Um escuro só: é o papel carbono entre as vias e a tinta com que elas são impressas. */
+  --carbon: #12296b;
+  --white: #ffffff;
+  --yellow: #ffe047;
+  --pink: #ffb3cb;
+  --blue: #a5daf7;
+  /* Só o conferente escreve em vermelho: tique, conta e carimbo. */
+  --pen: #c8102e;
+
+  --rule: 1px solid var(--carbon);
+  --font: 'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --narrow: 78%;
+  --narrowest: 62%;
+
+  --gutter: 16px;
+  --paper-padding: 14px;
+  --torn: 7px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+    --paper-padding: 20px;
+  }
+}

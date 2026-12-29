@@ -1,0 +1,104 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+.cases {
+  display: grid;
+  gap: 22px;
+  padding: 56px 0;
+}
+
+.cases h2 {
+  font-size: clamp(42px, 11.5vw, 64px);
+}
+
+.cases__text p {
+  max-width: 32em;
+  margin-top: 12px;
+}
+
+.cases__list {
+  border-top: 1px solid var(--white);
+}
+
+.cases__list li {
+  border-bottom: 1px solid var(--white);
+}
+
+.cases__list button {
+  position: relative;
+  width: 100%;
+  min-height: 58px;
+  padding: 14px 44px 14px 0;
+  border: 0;
+  background: none;
+  font-size: 21px;
+  font-stretch: 80%;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cases__list button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cases__list button:focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* Mais que vira menos quando abre. */
+.cases__list button::before,
+.cases__list button::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  right: 6px;
+  width: 20px;
+  height: 3px;
+  background: currentcolor;
+}
+
+.cases__list button[aria-expanded='false']::after {
+  transform: rotate(90deg);
+}
+
+.cases__answer {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 18px var(--paper-padding);
+}
+
+.cases__answer .stamp {
+  width: 190px;
+  justify-self: end;
+  margin: -6px 4px 4px 0;
+  transform: rotate(-6deg);
+}
+
+@media (min-width: 640px) {
+  .cases__answer {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .cases__answer .stamp {
+    width: 210px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .cases {
+    grid-template-columns: 5fr 7fr;
+    gap: 64px;
+    padding: 104px 0;
+  }
+
+  .cases__text {
+    position: sticky;
+    top: 40px;
+    align-self: start;
+  }
+}

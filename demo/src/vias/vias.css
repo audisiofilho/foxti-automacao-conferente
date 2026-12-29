@@ -1,0 +1,43 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+.via {
+  padding: calc(var(--torn) + 20px) var(--paper-padding) 26px;
+}
+
+.via h2 {
+  font-size: clamp(46px, 13vw, 68px);
+}
+
+.via__lead {
+  max-width: 34em;
+  margin-top: 8px;
+}
+
+/* Cada via sai de baixo da anterior, como quem destaca a folha do talão. */
+.via-slot {
+  overflow: hidden;
+}
+
+.via-slot > * {
+  animation: tear-off 620ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-delay: calc(var(--order, 0) * 140ms);
+}
+
+@keyframes tear-off {
+  from {
+    transform: translateY(-101%);
+  }
+}
+
+/* No computador a planilha já está na tela desde a chegada. */
+@media (min-width: 1000px) {
+  .via-slot--stock > * {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .via-slot > * {
+    animation: none;
+  }
+}

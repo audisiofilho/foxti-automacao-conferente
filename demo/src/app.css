@@ -1,0 +1,65 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+.stage {
+  scroll-margin-top: 12px;
+}
+
+.stage__copies span {
+  display: block;
+  height: 12px;
+  margin-inline: 8px;
+  background: var(--yellow);
+}
+
+.stage__copies span:nth-child(2) {
+  margin-inline: 16px;
+  background: var(--pink);
+}
+
+.stage__copies span:nth-child(3) {
+  margin-inline: 24px;
+  background: var(--blue);
+}
+
+/* No celular as vias só aparecem depois do carimbo, uma embaixo da outra. */
+.stage__vias {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  scroll-margin-top: 10px;
+}
+
+.stage__vias[data-phase='waiting'],
+.stage__vias[data-phase='conferring'] {
+  display: none;
+}
+
+.stage__stop {
+  padding: calc(var(--torn) + 20px) var(--paper-padding) 24px;
+}
+
+@media (min-width: 1000px) {
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Acompanha a rolagem. Se for mais alta que a tela, prende pela base, onde está o carimbo. */
+  .stage__note {
+    position: sticky;
+    top: min(16px, calc(100vh - var(--note-height, 0px) - 16px));
+  }
+
+  .stage__vias,
+  .stage__vias[data-phase='waiting'],
+  .stage__vias[data-phase='conferring'] {
+    display: grid;
+    margin-top: 0;
+  }
+
+  .stage__copies {
+    display: none;
+  }
+}

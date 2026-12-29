@@ -11,7 +11,7 @@ import { sampleNotes } from '../sample-store/sample-notes.ts';
 import { StoreWorkbook } from '../spreadsheet/store-workbook.ts';
 import { WorkbookProblemError } from '../spreadsheet/workbook-problem.ts';
 import { STORE_FOLDERS, WORKBOOK_NAME } from '../store-folder/node-store-files.ts';
-import { today } from './clock.ts';
+import { today } from '../app/clock.ts';
 import type { ConsoleReport } from './console-report.ts';
 import { lockStore } from './instance-lock.ts';
 import { createFolders, openStore, SETTINGS_NAME, type OpenStore } from './store.ts';

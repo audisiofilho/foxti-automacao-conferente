@@ -1,0 +1,45 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+/* No celular o canhoto fica preso embaixo da tela, ao alcance do dedo. */
+.stub {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--white);
+  border-top: 2px dashed var(--carbon);
+}
+
+.stub__text {
+  font-size: 15px;
+  font-stretch: 84%;
+  line-height: 1.25;
+}
+
+.stub__date .data {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.stub .button {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  font-size: 20px;
+}
+
+@media (min-width: 640px) {
+  .stub {
+    grid-template-columns: 1fr auto auto;
+    gap: 20px;
+    padding: 14px 16px;
+  }
+
+  .stub .button {
+    grid-column: auto;
+    padding-inline: 26px;
+  }
+}

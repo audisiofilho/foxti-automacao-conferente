@@ -1,0 +1,69 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+.bills__list {
+  margin-top: 18px;
+  border-top: var(--rule);
+}
+
+.bills__list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: var(--rule);
+}
+
+.bills__day {
+  min-width: 2.4em;
+  font-size: 40px;
+  font-stretch: var(--narrowest);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bills__weekday {
+  font-size: 15px;
+  font-stretch: 84%;
+  line-height: 1.25;
+}
+
+.bills__amount {
+  font-size: 24px;
+  font-stretch: 70%;
+  font-weight: 700;
+}
+
+.bills__weeks {
+  margin-top: 22px;
+}
+
+.bills__weeks ol {
+  margin-top: 10px;
+}
+
+.bills__weeks li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.bills__weeks .caption {
+  font-size: 14px;
+}
+
+.bills__bar {
+  height: 14px;
+  background: var(--carbon);
+}
+
+.bills__weeks .data {
+  font-size: 15px;
+  text-align: right;
+}
+
+.bills__weeks li[data-empty='true'] .data {
+  font-weight: 450;
+}

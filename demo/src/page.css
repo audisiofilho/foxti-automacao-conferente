@@ -1,0 +1,84 @@
+/* © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE. */
+
+/* O que já vem pronto no HTML: aparece antes de o JavaScript chegar. */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  font-size: 22px;
+  font-stretch: 74%;
+  font-weight: 800;
+}
+
+.opening {
+  padding: 14px 0 20px;
+}
+
+.opening h1 {
+  font-size: clamp(56px, 16.4vw, 132px);
+}
+
+.opening p {
+  max-width: 32em;
+  margin-top: 14px;
+}
+
+.site-footer {
+  display: grid;
+  gap: 12px;
+  padding: 36px 0 44px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.site-footer a:focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* O símbolo tem partes escuras, que sumiriam no fundo azul. */
+.site-footer__mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--white);
+}
+
+.site-footer p {
+  max-width: 46em;
+}
+
+@media (min-width: 1000px) {
+  .masthead {
+    min-height: 76px;
+  }
+
+  .opening {
+    padding: 4px 0 30px;
+  }
+
+  /* No computador o título cabe em uma linha só, e a nota já aparece na chegada. */
+  .opening h1 {
+    font-size: min(7.6vw, 108px);
+    white-space: nowrap;
+  }
+
+  .opening p {
+    max-width: none;
+    margin-top: 10px;
+    font-size: 19px;
+  }
+}

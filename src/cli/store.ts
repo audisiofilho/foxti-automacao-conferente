@@ -6,7 +6,7 @@ import { readSettings, type ConferenteSettings } from '../settings/read-settings
 import { settingsTemplate } from '../settings/settings-template.ts';
 import { hasErrorCode } from '../store-folder/safe-write.ts';
 import { NodeStoreFiles, STORE_FOLDERS } from '../store-folder/node-store-files.ts';
-import { timestamp } from './clock.ts';
+import { timestamp } from '../app/clock.ts';
 
 export const SETTINGS_NAME = 'conferente.ini';
 
