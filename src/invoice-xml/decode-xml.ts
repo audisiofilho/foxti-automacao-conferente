@@ -1,5 +1,6 @@
 // © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE.
 import { InvoiceProblemError, type FileDamage } from '../domain/problems.ts';
+import { decodeText } from '../encoding/decode-text.ts';
 
 const BYTES_IN_MEGABYTE = 1024 * 1024;
 
@@ -25,15 +26,6 @@ export function decodeXml(content: Uint8Array): string {
   if (text.startsWith(ZIP_SIGNATURE)) throw damaged('zip');
   if (!text.startsWith('<')) throw damaged('not-xml');
   return text;
-}
-
-/** A nota é UTF-8, mas há sistema antigo que grava em Windows-1252 sem avisar. */
-function decodeText(content: Uint8Array): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(content);
-  } catch {
-    return new TextDecoder('windows-1252').decode(content);
-  }
 }
 
 function damaged(damage: FileDamage): InvoiceProblemError {
