@@ -22,6 +22,11 @@ export const formatQuantity = (value: Quantity): string => quantity.format(value
 export const formatRate = (value: Rate): string => rate.format(value / 10_000);
 export const formatChange = (value: Rate): string => change.format(value / 10_000);
 
+/** Prende o tamanho ao número, para "170 g" nunca se separar no fim da linha. */
+export function keepSizeTogether(name: string): string {
+  return name.replace(/(\d) (kg|g|ml|l)\b/gi, '$1\u00A0$2');
+}
+
 export function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }

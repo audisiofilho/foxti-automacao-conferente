@@ -66,6 +66,7 @@ function readInvoice(root: XmlNode): Invoice {
   const totals = info.requiredNode('total/ICMSTot');
   const rule = { isDeductedByDefault: deductsExemptedIcms(totals) };
   const recipient = info.requiredNode('dest');
+  const isTest = header.text('tpAmb') === TEST_ENVIRONMENT;
   return {
     key: info.attribute('Id').replace(/^NFe/, ''),
     model,
@@ -75,9 +76,10 @@ function readInvoice(root: XmlNode): Invoice {
     operation: header.text('natOp'),
     purpose: readPurpose(header),
     isIssuerEntry: header.text('tpNF') === ISSUER_ENTRY,
-    isTest: header.text('tpAmb') === TEST_ENVIRONMENT,
+    isTest,
     issuer: readIssuer(info.requiredNode('emit')),
-    recipient: { taxId: readTaxId(recipient), name: recipient.text('xNome') },
+    // No ambiente de teste, a SEFAZ obriga a trocar o nome do destinatário por um aviso.
+    recipient: { taxId: readTaxId(recipient), name: isTest ? '' : recipient.text('xNome') },
     items: info.children('det').map((det) => readItem(det, rule)),
     totals: readTotals(info, totals),
     payment: readPayment(info),

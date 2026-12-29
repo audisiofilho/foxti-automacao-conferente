@@ -28,7 +28,7 @@ describe('calendário', () => {
   });
 
   it('começa a semana na segunda-feira', () => {
-    expect(weekdayName('2026-12-29')).toBe('ter');
+    expect(weekdayName('2026-12-29')).toBe('terça');
     expect(startOfWeek('2026-12-29')).toBe('2026-12-28');
     expect(startOfWeek('2027-01-03')).toBe('2026-12-28');
     expect(startOfWeek('2027-01-04')).toBe('2027-01-04');
