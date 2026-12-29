@@ -7,7 +7,7 @@ import type { LaunchedInvoice } from './product.ts';
 export type OtherDocument =
   'freight' | 'service' | 'consumer' | 'manifest' | 'summary' | 'event' | 'unknown';
 
-export type FileDamage = 'empty' | 'pdf' | 'not-xml' | 'broken';
+export type FileDamage = 'empty' | 'pdf' | 'zip' | 'not-xml' | 'broken';
 
 /** Por que um arquivo não entrou no estoque. Cada caso tem uma explicação em português. */
 export type InvoiceProblem =

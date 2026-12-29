@@ -7,6 +7,16 @@ import { formatCost } from './formatting.ts';
 
 const ASK_AGAIN = 'Baixe o XML de novo, ou peça ao fornecedor, e ponha na pasta entrada.';
 
+/** Erro que ninguém previu. A nota sai da fila, para não travar as outras. */
+export function explainUnexpected(error: unknown): Explanation {
+  const detail = error instanceof Error ? error.message : String(error);
+  return {
+    title: 'Não consegui conferir este arquivo',
+    reason: `Aconteceu um erro que o Conferente não conhece: ${detail}`,
+    action: 'A planilha não mudou. Guarde este arquivo e mostre a quem cuida do sistema.',
+  };
+}
+
 /** Explica por que o arquivo não entrou no estoque, para quem está com a mercadoria na porta. */
 export function explainProblem(problem: InvoiceProblem): Explanation {
   switch (problem.kind) {
@@ -110,6 +120,12 @@ function explainDamage(damage: FileDamage, line: number | null): Explanation {
         title: 'Isto é o PDF, não o XML',
         reason: 'O PDF é só o desenho da nota. Os dados que o Conferente lê estão no XML.',
         action: 'Peça o arquivo XML ao fornecedor. Ele costuma vir no mesmo e-mail do PDF.',
+      };
+    case 'zip':
+      return {
+        title: 'Arquivo compactado',
+        reason: 'As notas estão dentro de um zip, e o Conferente não abre zip.',
+        action: 'Clique no arquivo com o botão direito, extraia e ponha os XML na pasta entrada.',
       };
     case 'not-xml':
       return {

@@ -161,7 +161,7 @@ describe('arquivos que não são nota de compra', () => {
     expect(problemOf('')).toMatchObject({ damage: 'empty' });
     expect(problemOf('%PDF-1.7 desenho da nota')).toMatchObject({ damage: 'pdf' });
     expect(problemOf('nota do fornecedor')).toMatchObject({ damage: 'not-xml' });
-    expect(problemOf(Uint8Array.of(0x50, 0x4b, 3, 4, 0xff))).toMatchObject({ damage: 'not-xml' });
+    expect(problemOf(Uint8Array.of(0x50, 0x4b, 3, 4, 0xff))).toMatchObject({ damage: 'zip' });
   });
 
   it('recusa entidade e DOCTYPE sem expandir nada', () => {
