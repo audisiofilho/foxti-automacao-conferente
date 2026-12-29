@@ -75,7 +75,8 @@ function ShelfLabel({ product, record }: { product: Product; record: PriceRecord
   return (
     <li className="label">
       <h3>{keepSizeTogether(product.name)}</h3>
-      <p className="label__price" aria-label={formatMoney(price)}>
+      <p className="label__price">
+        <span className="visually-hidden">{formatMoney(price)}</span>
         <small aria-hidden="true">R$</small>
         <b aria-hidden="true">{whole}</b>
         <sup aria-hidden="true">,{fraction}</sup>

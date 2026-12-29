@@ -20,7 +20,7 @@
     "avisos": "node scripts/avisos.mjs",
     "format": "prettier --write .",
     "lint": "eslint .",
-    "types": "tsc -p tsconfig.json && tsc -p demo/tsconfig.json",
+    "types": "tsc -p tsconfig.json && tsc -p demo && tsc -p tests/navegador",
     "test": "vitest run",
     "test:navegador": "playwright test",
     "check": "node scripts/avisos.mjs --conferir && prettier --check . && npm run lint && npm run types && npm run test && npm run build"
@@ -30,8 +30,10 @@
     "fflate": "0.8.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@fontsource-variable/archivo": "6.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

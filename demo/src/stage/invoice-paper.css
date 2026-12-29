@@ -52,7 +52,7 @@
   grid-column: 1 / -1;
 }
 
-.invoice__issuer h3 {
+.invoice__supplier {
   font-size: 25px;
   font-stretch: var(--narrowest);
   font-weight: 750;

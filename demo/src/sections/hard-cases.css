@@ -63,7 +63,9 @@
   transform: rotate(90deg);
 }
 
+/* O carimbo chega grande e encolhe: sem o corte, ele empurraria a página para o lado. */
 .cases__answer {
+  overflow: clip;
   display: grid;
   gap: 16px;
   margin-bottom: 18px;

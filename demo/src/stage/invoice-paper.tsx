@@ -109,7 +109,7 @@ function InvoiceHeader({ invoice }: { invoice: Invoice }) {
   return (
     <header className="invoice__header">
       <div className="invoice__issuer box">
-        <h3>{supplierName(issuer)}</h3>
+        <p className="invoice__supplier">{supplierName(issuer)}</p>
         <p className="caption">
           {issuer.name}. {issuer.city}, {issuer.state}
           <br />
