@@ -4,6 +4,7 @@ import { parseFixed } from '../domain/fixed-point.ts';
 import { RATE_DECIMALS, type Rate } from '../domain/money.ts';
 import type { PriceRounding } from '../domain/pricing.ts';
 import type { CategoryRule } from '../domain/settings.ts';
+import type { MailServer } from '../mail/mail-settings.ts';
 import { normalizeKey } from './ini-file.ts';
 
 /** O valor lido, ou a frase que explica o que está errado nele. */
@@ -12,6 +13,7 @@ export type Reading<T> = { value: T } | { mistake: string };
 const YES_WORDS = new Set(['sim', 's']);
 const NO_WORDS = new Set(['nao', 'n']);
 const FULL_RATE = 10_000;
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ROUNDINGS: Readonly<Record<string, PriceRounding>> = {
   '9': { step: 10, ending: 9 },
@@ -23,6 +25,30 @@ const ROUNDINGS: Readonly<Record<string, PriceRounding>> = {
 
 export function readText(text: string): Reading<string> {
   return text === '' ? { mistake: 'está em branco' } : { value: text };
+}
+
+/** Linha deixada em branco de propósito: a loja não usa aquilo. */
+export function readOptionalText(text: string): Reading<string | null> {
+  return { value: text === '' ? null : text };
+}
+
+/** "imap.exemplo.com" ou "imap.exemplo.com:993". */
+export function readServer(defaultPort: number) {
+  return (text: string): Reading<MailServer | null> => {
+    if (text === '') return { value: null };
+    const [, host = '', port] = /^([\w.-]+)(?::(\d{1,5}))?$/.exec(text) ?? [];
+    return host === ''
+      ? { mistake: `"${text}" não parece o endereço de um servidor, como imap.exemplo.com` }
+      : { value: { host, port: Number(port ?? defaultPort) } };
+  };
+}
+
+export function readRecipients(text: string): Reading<readonly string[]> {
+  const addresses = text.split(',').map((address) => address.trim());
+  const wrong = addresses.find((address) => address !== '' && !EMAIL_ADDRESS.test(address));
+  return wrong === undefined
+    ? { value: addresses.filter((address) => address !== '') }
+    : { mistake: `"${wrong}" não é um endereço de e-mail` };
 }
 
 export function readYesOrNo(text: string): Reading<boolean> {

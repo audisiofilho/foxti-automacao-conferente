@@ -26,11 +26,37 @@ mesmo**: o aviso é para qualquer programa que não veio da loja da Microsoft.
 | `resumos`             | O que chegou e o que mudou, uma página por nota                             |
 | `etiquetas`           | As etiquetas de preço para imprimir, só do que mudou                        |
 | `com-problema`        | O que não entrou, com um `.txt` do lado que diz o que houve e o que fazer   |
-| `processadas\ano\mês` | Os XML das notas lançadas. A lei manda guardar por cinco anos               |
+| `processadas\ano\mês` | Os XML das notas lançadas. O contador diz por quanto tempo guardar          |
 | `copias`              | A planilha como estava antes de cada nota. As 60 mais novas ficam guardadas |
 
 Um atalho para `loja\entrada` na área de trabalho ajuda bastante: clique na pasta com o botão
 direito, **Enviar para**, **Área de trabalho (criar atalho)**.
+
+## Buscar as notas no e-mail
+
+É opcional. O Conferente olha a caixa da loja, baixa só os anexos XML e põe em `entrada`. Ele não apaga
+mensagem nem marca como lida. Também pode mandar o resumo de cada nota para o dono.
+
+1. Abra `loja\conferente.ini` e preencha a seção `[e-mail]`, no fim do arquivo. Com uma conta do Gmail:
+
+   ```
+   usuário = loja@exemplo.com
+   servidor de entrada = imap.gmail.com
+   servidor de saída = smtp.gmail.com
+   mandar o resumo para = dono@exemplo.com
+   ```
+
+2. Salve e abra o Conferente. Ele cria o arquivo `loja\.env` e pede a senha.
+3. Clique em `.env` com o botão direito, **Abrir com**, **Bloco de Notas**. Escreva a senha depois de
+   `EMAIL_SENHA=`, salve e abra o Conferente de novo.
+
+No Gmail, use uma [senha de aplicativo](https://support.google.com/mail/answer/185833), e não a senha da
+conta. Outlook.com e Hotmail
+[deixaram de aceitar senha em programas](https://support.microsoft.com/office/c5d65390-9676-4763-b41f-d7986499a90d)
+em setembro de 2024: nesse caso, use outra caixa. E-mail com o endereço da própria loja costuma funcionar com
+a senha normal, e quem hospeda informa os dois servidores.
+
+A senha fica só nesse arquivo. Não mande o `.env` para ninguém.
 
 ## A planilha está aberta no Excel
 
@@ -49,6 +75,8 @@ Para ele começar minimizado: botão direito no atalho, **Propriedades**, e em *
 ## Se der algo errado
 
 - **"O arquivo conferente.ini precisa de conserto"**: a mensagem diz a linha e o que está errado nela.
+- **"O e-mail recusou o usuário ou a senha"**: confira os dois. Enquanto isso, a pasta `entrada` continua
+  funcionando.
 - **"Já há um Conferente aberto nesta loja"**: use a janela que já está aberta. Dois ao mesmo tempo se
   atropelariam.
 - **A planilha estragou**: pegue a cópia mais nova em `copias`, ponha no lugar da atual e dê a ela o

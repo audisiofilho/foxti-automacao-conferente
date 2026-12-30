@@ -4,6 +4,7 @@ import type { Receipt } from '../domain/receipt.ts';
 import type { StoreSettings } from '../domain/settings.ts';
 import { explainProblem, explainUnexpected } from '../messages/explain-problem.ts';
 import { explanationToText, type Explanation } from '../messages/explanation.ts';
+import { formatMoney } from '../messages/formatting.ts';
 import { labelsToHtml } from '../reports/labels-html.ts';
 import { summarizeForOwner } from '../reports/owner-summary.ts';
 import { summaryToHtml } from '../reports/summary-html.ts';
@@ -107,6 +108,7 @@ function writeOutputs(receipt: Receipt, settings: StoreSettings): LaunchOutputs 
   const summary = summarizeForOwner(receipt);
   return {
     baseName: outputBaseName(receipt.invoice, receipt.receivedOn),
+    subject: `Nota ${summary.invoiceNumber} de ${summary.supplier}, ${formatMoney(summary.total)}`,
     summaryHtml: summaryToHtml(summary, settings.storeName),
     summaryText: summaryToText(summary),
     labelsHtml:

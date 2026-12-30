@@ -1,6 +1,7 @@
 // © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE.
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { MissingPasswordError, PASSWORD_KEY } from '../mail/mail-password.ts';
 import { SettingsError } from '../settings/read-settings.ts';
 import { confer, createSample, openFolder, watch } from './commands.ts';
 import { ConsoleReport } from './console-report.ts';
@@ -29,6 +30,9 @@ try {
     report.line('preencha o nome e o CNPJ, salve e rode de novo.');
   } else if (error instanceof SettingsError) {
     report.line(`O arquivo ${SETTINGS_NAME} precisa de conserto:\n${error.message}`);
+  } else if (error instanceof MissingPasswordError) {
+    report.line(`Falta a senha do e-mail. Abra o arquivo ${error.secretsPath}`);
+    report.line(`no Bloco de Notas, escreva a senha depois de ${PASSWORD_KEY}= e salve.`);
   } else if (error instanceof AlreadyRunningError) {
     report.line('Já há um Conferente aberto nesta loja. Use a janela que está aberta.');
   } else {

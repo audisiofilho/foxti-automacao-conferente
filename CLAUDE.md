@@ -27,6 +27,8 @@ demonstração no navegador (Vite e React), que usa o mesmo núcleo.
   conhece. Coluna nova entra em `src/spreadsheet/tables.ts`, que serve para criar, ler e escrever.
 - A ordem em `src/app/process-inbox.ts` (diário, planilha, resumo, arquivo, limpar diário) é o que protege
   contra queda de energia. Mudou a ordem, o teste de interrupção precisa continuar passando.
+- `src/mail` só põe arquivo na pasta `entrada` e esvazia a fila de resumos. Falha de e-mail vira aviso e nunca
+  para as notas da pasta. Teste sempre com os servidores de `src/mail/test-servers.ts`, nunca com caixa real.
 
 ## Convenções
 

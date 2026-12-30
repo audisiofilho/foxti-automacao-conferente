@@ -62,5 +62,23 @@ avisar quantos dias antes de vencer = 30
 
 [vigia]
 olhar a pasta a cada quantos segundos = 10
+
+
+[e-mail]
+# Só para quem quer que o Conferente busque as notas no e-mail ou mande o resumo para o dono.
+# Deixe em branco o que não usar.
+#
+# A senha não vai aqui. Ela fica no arquivo .env, que o programa cria nesta mesma pasta.
+# O Gmail pede uma senha de aplicativo. Outlook.com e Hotmail não aceitam mais senha em programa.
+usuário =
+
+# De onde baixar as notas, como imap.gmail.com. Nenhuma mensagem é apagada.
+servidor de entrada =
+pasta das notas = INBOX
+olhar a caixa a cada quantos minutos = 10
+
+# Por onde mandar o resumo, como smtp.gmail.com, e para quem. Separe os endereços com vírgula.
+servidor de saída =
+mandar o resumo para =
 `;
 }

@@ -30,6 +30,8 @@ planilha que o dono já usa está em dia, com um resumo do que chegou e do que f
 - **Pôr os boletos nas contas a pagar**, com o total de cada semana.
 - **Imprimir as etiquetas** só do que mudou, com código de barras e preço por quilo ou litro.
 - **Avisar o dono** do que chegou, do que subiu, do que é novo e está sem preço e do que vence logo.
+- **Buscar a nota no e-mail da loja e mandar o resumo para o dono**, se a loja quiser. Nenhuma mensagem é
+  apagada nem marcada como lida.
 - **Parar quando algo está errado** e explicar em português: nota repetida, de outra loja, sem
   autorização, devolução, arquivo cortado, caixa que não diz quantas unidades traz.
 
@@ -45,14 +47,15 @@ a mesma planilha.
 
 ```mermaid
 flowchart LR
-  pasta["Pasta entrada"] --> ler["Lê o XML"]
+  email["Anexo do e-mail"] --> pasta["Pasta entrada"]
+  pasta --> ler["Lê o XML"]
   navegador["Demonstração no navegador"] --> ler
   ler --> admissao{"Pode entrar?"}
   admissao -- não --> problema["com-problema, com a explicação"]
   admissao -- sim --> receber["Converte a caixa, calcula custo e preço"]
   planilha[("Estoque.xlsx")] --> receber
   receber --> planilha
-  receber --> resumo["Resumo do dono"]
+  receber --> resumo["Resumo do dono, na pasta e por e-mail"]
   receber --> etiquetas["Etiquetas"]
   receber --> guardada["processadas, por ano e mês"]
 ```
@@ -61,14 +64,16 @@ Decisões que valem explicar:
 
 - **A planilha é da loja.** O programa acha as colunas pelo título, então o dono pode mudar a ordem, criar
   colunas, pintar células e fazer gráficos. O `.xlsx` é editado por dentro: só as células do Conferente
-  mudam, e o resto sai do arquivo como entrou. Escrevi essa parte porque, em outubro de 2023, a ExcelJS
-  parou de receber versões, e ela nem abriu a planilha de teste mexida no LibreOffice; a alternativa mais
-  nova ainda não chegou à versão 1.0 e reescreveu 36 das 37 partes do mesmo arquivo.
+  mudam, e o resto sai do arquivo como entrou. Escrevi essa parte porque as bibliotecas que testei não
+  serviram. A ExcelJS não tem versão estável nova desde outubro de 2023 e não abriu a planilha de teste
+  mexida no LibreOffice. A `@office-kit/xlsx`, ainda antes da 1.0, reescreveu 36 das 37 partes do arquivo.
 - **Faltar luz não estraga nada.** Antes de trocar a planilha, o que falta fazer é anotado em um diário, e a
   troca é de uma vez só. O teste interrompe a execução em cada passo e exige o mesmo resultado de um dia sem
   queda.
 - **Dinheiro nunca é ponto flutuante.** Valores são inteiros (centavos, décimos de milésimo) com tipos que
   não se misturam: o TypeScript recusa somar centavos com unidades.
+- **O e-mail é um extra.** Se a caixa não responde, o Conferente avisa e segue com a pasta. O resumo que não
+  saiu espera em uma fila até a internet voltar. A senha fica só no arquivo `.env` da loja, fora do git.
 - **O programa não chuta.** Produto se reconhece por código de barras ou pelo código do fornecedor. Nome
   parecido só vira sugestão. Se o custo sai três vezes maior que o anterior, a nota espera a loja confirmar:
   quase sempre é caixa lançada como unidade.
@@ -124,6 +129,7 @@ mais importam:
 - a execução cortada em cada passo, e retomada;
 - a planilha mexida no LibreOffice, com coluna nova, fórmula, gráfico e comentário, que não pode perder nada;
 - o preço digitado pelo dono, que não pode ser trocado;
+- a nota que chega por e-mail e o resumo que sai, com servidores de IMAP e SMTP rodando dentro do teste;
 - a chave de acesso com letras no CNPJ, com o exemplo da nota técnica.
 
 Os fluxos da demonstração são testados no Chrome instalado no computador, com verificação de
@@ -141,7 +147,9 @@ src/invoice-xml    leitura do XML da nota
 src/spreadsheet    a planilha: criar, ler e atualizar sem estragar
 src/reports        resumo do dono e etiquetas
 src/messages       as frases que a loja lê
+src/mail           a caixa de e-mail e a fila de resumos
 src/barcodes       CODE 128 da chave e EAN do produto
+src/encoding       texto em UTF-8 ou no Windows-1252 dos sistemas antigos
 src/settings       o arquivo conferente.ini
 src/app            o que acontece com cada nota, do começo ao fim
 src/store-folder   as pastas da loja no disco

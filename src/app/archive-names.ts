@@ -18,11 +18,11 @@ export function archivePath(invoice: Invoice): string {
   return `processadas/${year}/${month}/${name}`;
 }
 
-/** Tira o que o Windows não aceita em nome de arquivo. */
-function safeFileName(text: string): string {
+/** Tira o que o Windows não aceita em nome de arquivo, e o ponto que o esconderia no Linux. */
+export function safeFileName(text: string): string {
   return text
     .replace(/[<>:"/\\|?*\p{Cc}]/gu, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/[. ]+$/, '')
+    .replace(/^[. ]+|[. ]+$/g, '')
     .trim();
 }

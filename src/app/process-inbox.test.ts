@@ -34,7 +34,7 @@ async function deliver(...ids: SampleNoteId[]): Promise<void> {
 function newFiles(): StoreFiles {
   let copies = 0;
   const timestamp = (): string => `${TODAY} ${String((copies += 1)).padStart(3, '0')}`;
-  return new NodeStoreFiles(root, timestamp, 0);
+  return new NodeStoreFiles(root, timestamp, { settlingMilliseconds: 0 });
 }
 
 async function run(files: StoreFiles = newFiles()): Promise<InboxEvent[]> {

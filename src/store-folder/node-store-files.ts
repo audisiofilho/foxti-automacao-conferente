@@ -3,6 +3,8 @@ import { access, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/prom
 import { dirname, join, parse } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { LaunchOutputs, PendingLaunch, StoreFiles } from '../app/store-files.ts';
+import { safeFileName } from '../app/archive-names.ts';
+import type { EmailQueue } from '../mail/email-queue.ts';
 import { hasErrorCode, writeSafely } from './safe-write.ts';
 import { WorkbookFile } from './workbook-file.ts';
 
@@ -19,7 +21,7 @@ export const WORKBOOK_NAME = 'Estoque.xlsx';
 const PENDING_LAUNCH_NAME = 'nota-em-andamento.json';
 
 /** Download pela metade, arquivo oculto e arquivo de trabalho do Office não são de ninguém ainda. */
-const TEMPORARY_FILE = /^[.~]|\.(?:crdownload|part|tmp|download)$/i;
+const TEMPORARY_FILE = /^[.~]|\.(?:crdownload|part|tmp|download|novo)$/i;
 
 /** Tempo para ver se o arquivo parou de crescer, no caso de a cópia para a pasta ainda estar indo. */
 const SETTLING_MILLISECONDS = 250;
@@ -28,10 +30,17 @@ export class NodeStoreFiles implements StoreFiles {
   readonly #root: string;
   readonly #workbook: WorkbookFile;
   readonly #settlingMilliseconds: number;
+  readonly #emailQueue: EmailQueue | null;
 
-  constructor(root: string, timestamp: () => string, settlingMilliseconds = SETTLING_MILLISECONDS) {
+  /** Com fila de e-mail, cada resumo gravado também entra nela. */
+  constructor(
+    root: string,
+    timestamp: () => string,
+    options: { settlingMilliseconds?: number; emailQueue?: EmailQueue | null } = {},
+  ) {
     this.#root = root;
-    this.#settlingMilliseconds = settlingMilliseconds;
+    this.#settlingMilliseconds = options.settlingMilliseconds ?? SETTLING_MILLISECONDS;
+    this.#emailQueue = options.emailQueue ?? null;
     this.#workbook = new WorkbookFile(
       join(root, WORKBOOK_NAME),
       join(root, STORE_FOLDERS.copies),
@@ -79,13 +88,21 @@ export class NodeStoreFiles implements StoreFiles {
     return rm(this.#pendingLaunchPath, { force: true });
   }
 
-  async saveOutputs({ baseName, summaryHtml, summaryText, labelsHtml }: LaunchOutputs) {
+  /** Põe na entrada um arquivo que veio por e-mail, sem cobrir outro de mesmo nome. */
+  async addToInbox(fileName: string, content: Uint8Array): Promise<void> {
+    const folder = join(this.#root, STORE_FOLDERS.inbox);
+    await writeSafely(await freePath(folder, safeFileName(fileName) || 'nota.xml'), content);
+  }
+
+  async saveOutputs(outputs: LaunchOutputs): Promise<void> {
+    const { baseName, subject, summaryHtml, summaryText, labelsHtml } = outputs;
     const summary = join(this.#root, STORE_FOLDERS.summaries, baseName);
     await writeSafely(`${summary}.html`, summaryHtml);
     await writeSafely(`${summary}.txt`, summaryText);
     if (labelsHtml !== null) {
       await writeSafely(join(this.#root, STORE_FOLDERS.labels, `${baseName}.html`), labelsHtml);
     }
+    await this.#emailQueue?.add(baseName, { subject, html: summaryHtml, text: summaryText });
   }
 
   async archiveInvoice(inboxName: string, archivePath: string): Promise<void> {
@@ -99,7 +116,7 @@ export class NodeStoreFiles implements StoreFiles {
   }
 
   async rejectInvoice(inboxName: string, explanation: string): Promise<void> {
-    const destination = await this.#freeProblemPath(inboxName);
+    const destination = await freePath(join(this.#root, STORE_FOLDERS.problems), inboxName);
     await writeSafely(`${destination}.txt`, explanation);
     await rename(this.#inInbox(inboxName), destination);
   }
@@ -122,15 +139,14 @@ export class NodeStoreFiles implements StoreFiles {
     }
     return sizes;
   }
+}
 
-  /** Não apaga um arquivo recusado antes que tenha o mesmo nome: numera, como o Windows faz. */
-  async #freeProblemPath(inboxName: string): Promise<string> {
-    const { name, ext } = parse(inboxName);
-    const folder = join(this.#root, STORE_FOLDERS.problems);
-    for (let copy = 1; ; copy += 1) {
-      const candidate = join(folder, copy === 1 ? inboxName : `${name} (${copy})${ext}`);
-      if (!(await exists(candidate))) return candidate;
-    }
+/** Não cobre um arquivo que já tenha o mesmo nome: numera, como o Windows faz. */
+async function freePath(folder: string, fileName: string): Promise<string> {
+  const { name, ext } = parse(fileName);
+  for (let copy = 1; ; copy += 1) {
+    const candidate = join(folder, copy === 1 ? fileName : `${name} (${copy})${ext}`);
+    if (!(await exists(candidate))) return candidate;
   }
 }
 

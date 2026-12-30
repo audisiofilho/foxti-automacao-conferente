@@ -4,6 +4,8 @@
 export interface LaunchOutputs {
   /** Nome comum dos arquivos: "2026-12-29 nota 18342 Atacado Carro Cheio". */
   baseName: string;
+  /** Assunto do e-mail: "Nota 18342 de Atacado Carro Cheio, R$ 627,54". */
+  subject: string;
   summaryHtml: string;
   summaryText: string;
   /** Nulo quando nenhum preço mudou. */

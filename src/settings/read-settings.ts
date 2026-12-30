@@ -1,6 +1,7 @@
 // © 2026 Audisio Filho (FoxTI). Todos os direitos reservados. Veja LICENSE.
 import { percent } from '../domain/money.ts';
 import type { CategoryRule, StoreSettings } from '../domain/settings.ts';
+import type { MailSettings } from '../mail/mail-settings.ts';
 import {
   normalizeKey,
   parseIniFile,
@@ -11,8 +12,11 @@ import {
 import {
   readCategory,
   readCnpj,
+  readOptionalText,
   readRate,
+  readRecipients,
   readRounding,
+  readServer,
   readText,
   readWholeNumber,
   readYesOrNo,
@@ -22,6 +26,8 @@ import {
 export interface ConferenteSettings {
   store: StoreSettings;
   watchIntervalSeconds: number;
+  /** Nulo quando a loja não usa e-mail. */
+  mail: MailSettings | null;
 }
 
 /** Configuração com erro. Junta todos os problemas, para a loja corrigir de uma vez. */
@@ -77,9 +83,34 @@ export function readSettings(text: string): ConferenteSettings {
       readWholeNumber(2, 3600),
       10,
     ),
+    mail: readMail(reader),
   };
   reader.finish();
   return settings;
+}
+
+function readMail(reader: SettingsReader): MailSettings | null {
+  const section = 'e-mail';
+  const user = reader.optional(section, 'usuário', readOptionalText, null);
+  const incoming = reader.optional(section, 'servidor de entrada', readServer(993), null);
+  const folder = reader.optional(section, 'pasta das notas', readText, 'INBOX');
+  const intervalMinutes = reader.optional(
+    section,
+    'olhar a caixa a cada quantos minutos',
+    readWholeNumber(1, 1440),
+    10,
+  );
+  const outgoing = reader.optional(section, 'servidor de saída', readServer(465), null);
+  const recipients = reader.optional(section, 'mandar o resumo para', readRecipients, []);
+
+  if (!incoming && !outgoing) return null;
+  if (user === null) reader.demand(section, 'usuário');
+  if (outgoing && recipients.length === 0) reader.demand(section, 'mandar o resumo para');
+  return {
+    user: user ?? '',
+    incoming: incoming && { ...incoming, folder, intervalMinutes },
+    outgoing: outgoing && { ...outgoing, recipients },
+  };
 }
 
 class SettingsReader {
@@ -106,10 +137,14 @@ class SettingsReader {
   }
 
   required<T>(section: string, key: string, read: (text: string) => Reading<T>, fallback: T): T {
-    if (!this.#find(section, key)) {
-      this.#issues.push({ line: null, message: `falta "${key}" na seção [${section}]` });
-    }
+    if (!this.#find(section, key)) this.demand(section, key);
     return this.optional(section, key, read, fallback);
+  }
+
+  /** Reclama do que falta. Se a linha existe e está em branco, aponta para ela. */
+  demand(section: string, key: string): void {
+    const line = this.#find(section, key)?.line ?? null;
+    this.#issues.push({ line, message: `falta "${key}" na seção [${section}]` });
   }
 
   /** Aqui a chave é o nome que a loja quiser dar, então toda linha vale. */

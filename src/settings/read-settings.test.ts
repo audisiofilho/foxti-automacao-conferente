@@ -74,6 +74,37 @@ describe('arquivo de configuração', () => {
     expect(issuesOf(wrong)[0]?.message).toContain('"margem padrão"');
   });
 
+  it('só liga o e-mail quando há servidor, e cobra o que falta', () => {
+    expect(readSettings(TEMPLATE).mail).toBeNull();
+    const filled = TEMPLATE.replace('usuário =', 'usuário = loja@exemplo.com')
+      .replace('servidor de entrada =', 'servidor de entrada = imap.exemplo.com')
+      .replace('servidor de saída =', 'servidor de saída = smtp.exemplo.com:587')
+      .replace(
+        'mandar o resumo para =',
+        'mandar o resumo para = dono@exemplo.com, zefa@exemplo.com',
+      );
+    expect(readSettings(filled).mail).toEqual({
+      user: 'loja@exemplo.com',
+      incoming: { host: 'imap.exemplo.com', port: 993, folder: 'INBOX', intervalMinutes: 10 },
+      outgoing: {
+        host: 'smtp.exemplo.com',
+        port: 587,
+        recipients: ['dono@exemplo.com', 'zefa@exemplo.com'],
+      },
+    });
+    const incomplete = TEMPLATE.replace(
+      'servidor de saída =',
+      'servidor de saída = smtp.exemplo.com',
+    );
+    expect(issuesOf(incomplete)).toEqual([
+      { line: lineNumberOf(incomplete, 'usuário ='), message: 'falta "usuário" na seção [e-mail]' },
+      {
+        line: lineNumberOf(incomplete, 'mandar o resumo para ='),
+        message: 'falta "mandar o resumo para" na seção [e-mail]',
+      },
+    ]);
+  });
+
   it('pede o que não pode faltar', () => {
     expect(issuesOf('[loja]\nnome = Loja')[0]?.message).toBe('falta "cnpj" na seção [loja]');
   });

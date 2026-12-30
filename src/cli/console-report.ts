@@ -14,7 +14,7 @@ export class ConsoleReport {
   readonly #print: (text: string) => void;
   #launched = 0;
   #stopped = 0;
-  #lastWarning = '';
+  readonly #warnings = new Set<string>();
 
   constructor(print: (text: string) => void = (text) => process.stdout.write(`${text}\n`)) {
     this.#print = print;
@@ -29,7 +29,7 @@ export class ConsoleReport {
   }
 
   event(event: InboxEvent): void {
-    this.#lastWarning = '';
+    this.#warnings.clear();
     switch (event.kind) {
       case 'launched':
         this.#launched += 1;
@@ -49,10 +49,10 @@ export class ConsoleReport {
     }
   }
 
-  /** Repete o aviso só quando ele muda, para o vigia não encher a tela. */
+  /** Repete um aviso só depois que outra nota passou, para o vigia não encher a tela. */
   warnOnce(text: string): void {
-    if (text === this.#lastWarning) return;
-    this.#lastWarning = text;
+    if (this.#warnings.has(text)) return;
+    this.#warnings.add(text);
     this.#print(`${styleText('yellow', text)}\n`);
   }
 

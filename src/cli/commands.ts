@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { processInbox } from '../app/process-inbox.ts';
 import { WorkbookBusyError } from '../app/store-files.ts';
+import { describeMailError } from '../mail/describe-mail-error.ts';
 import { explainWorkbookProblem } from '../messages/explain-workbook.ts';
+import { plural } from '../messages/formatting.ts';
 import { SAMPLE_SETTINGS, SAMPLE_SETTINGS_TEXT, SAMPLE_STORE } from '../sample-store/catalog.ts';
 import { sampleNotes } from '../sample-store/sample-notes.ts';
 import { StoreWorkbook } from '../spreadsheet/store-workbook.ts';
@@ -89,7 +91,36 @@ async function startStore(folder: string, report: ConsoleReport): Promise<OpenSt
   return store;
 }
 
+/** Uma volta completa: busca as notas no e-mail, confere a pasta e manda os resumos. */
 async function runRound(store: OpenStore, report: ConsoleReport): Promise<Round> {
+  const { mail, files } = store;
+  if (mail) {
+    await tryMail(report, async () => {
+      const count = await mail.receive((name, content) => files.addToInbox(name, content));
+      return count === 0 ? null : `${plural(count, 'nota chegou', 'notas chegaram')} por e-mail.`;
+    });
+  }
+  const round = await conferInbox(store, report);
+  if (mail) {
+    await tryMail(report, async () => {
+      const count = await mail.send();
+      return count === 0 ? null : `${plural(count, 'resumo saiu', 'resumos saíram')} por e-mail.`;
+    });
+  }
+  return round;
+}
+
+/** O e-mail é um extra: se ele falhar, as notas da pasta seguem. */
+async function tryMail(report: ConsoleReport, step: () => Promise<string | null>): Promise<void> {
+  try {
+    const news = await step();
+    if (news !== null) report.line(`${news}\n`);
+  } catch (error) {
+    report.warnOnce(describeMailError(error));
+  }
+}
+
+async function conferInbox(store: OpenStore, report: ConsoleReport): Promise<Round> {
   try {
     await processInbox({
       files: store.files,
